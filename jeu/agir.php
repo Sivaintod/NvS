@@ -616,7 +616,7 @@ if ($verif_id_perso_session) {
 											// Regarde si le boulet touche un voisin
 											if ($id_arme_attaque == 13 || $id_arme_attaque == 22) {
 												// Récupération des cibles potentielles autour de la cible principale
-												$res_recherche_voisins = $model_carte->recupereVoisins($id_cible, $x_cible, $y_cible)->fetchAll(PDO::FETCH_CLASS,'Carte');;
+												$res_recherche_voisins = $model_carte->recupereVoisins($id_cible, $x_cible, $y_cible)->fetchAll(PDO::FETCH_OBJ);
 												$nb_voisins = count($res_recherche_voisins);
 
 												// On selectionne un voisin qui va se prendre le boulet

@@ -390,6 +390,7 @@ function calcul_gain_pc_attaque_perso($mysqli, $grade_perso, $grade_cible, $clan
 	$t_chef = $res->fetch_assoc();
 	$id_grade_chef_perso = $t_chef["id_grade"];
 	
+	//cible
 	$sql = "SELECT idJoueur_perso FROM perso WHERE id_perso='$id_cible'";
 	$res = $mysqli->query($sql);
 	$t_j = $res->fetch_assoc();
@@ -803,15 +804,16 @@ function check_cible_capturee($mysqli, $carte, $id, $clan_perso, $couleur_clan_p
 }
 
 function check_degats_zone($mysqli, $carte, $id, $nom_perso, $grade_perso, $type_perso, $id_j_perso, $clan_perso, $couleur_clan_perso, $xp_perso, $id_cible, $x_cible, $y_cible, $degats_collat, $gain_xp, $gain_pc, $gain_xp_tour_perso, $max_xp_tour_atteint, $id_arme_attaque){
+	$id_perso = $id;
 	// Récupération des cibles potentielles autour de la cible principale
-	$model_carte = new Carte();
-	$res_recherche_collat = $model_carte->recupereVoisins($id_cible, $x_cible, $y_cible)->fetchAll(PDO::FETCH_CLASS,'Carte');;
+	$model_carte = new Map();
+	$res_recherche_collat = $model_carte->recupereVoisins($id_cible, $x_cible, $y_cible)->fetchAll();
 
 	$gain_xp_collat_cumul = 0;
 	$max_gain_xp_collat_cumul = 4;
 	$gain_pc_collat_cumul = 0;
 	$max_gain_pc_collat_cumul = 2;
-	$model_perso = new Perso();
+	$model_perso = new Character();
 
 	// Limite a 2xp le gain max pour collats
 	if ($id_arme_attaque == 14){
@@ -820,17 +822,17 @@ function check_degats_zone($mysqli, $carte, $id, $nom_perso, $grade_perso, $type
 	// On parcours les cibles pour degats collateraux
 	foreach($res_recherche_collat as $t_recherche_collat) {
 
-		$id_cible_collat = $t_recherche_collat->idPerso_carte;
+		$id_cible_collat = $t_recherche_collat['idPerso_carte'];
 
 		if ($id_cible_collat < 50000) {
 
 			// Perso
-			// Récupération des infos du perso
+			// Récupération des infos du perso cible
 			$sql = "SELECT idJoueur_perso, nom_perso, image_perso, xp_perso, x_perso, y_perso, pv_perso, pvMax_perso, or_perso, clan, perso_as_grade.id_grade, nom_grade
 				FROM perso, perso_as_grade, grades
 				WHERE perso_as_grade.id_perso = perso.id_perso
 				AND perso_as_grade.id_grade = grades.id_grade
-				AND perso.id_perso='$id_cible_collat'";
+				AND perso.id_perso=$id_cible_collat";
 			$res = $mysqli->query($sql);
 			$t_collat = $res->fetch_assoc();
 
