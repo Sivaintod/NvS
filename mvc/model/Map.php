@@ -485,10 +485,12 @@ class Map extends Model
      * @return request
      */
 	public function recupereVoisins($id_cible, $x_cible, $y_cible){
-		$db = $this->dbConnectPDO();
-		$sql = "SELECT idPerso_carte FROM carte WHERE x_carte >= $x_cible - 1 AND x_carte <= $x_cible + 1 AND y_carte >= $y_cible - 1 AND y_carte <= $y_cible + 1 AND occupee_carte = '1' AND idPerso_carte != '$id_cible'";
-		$request = $db->prepare($sql);
-		$request->execute();
+
+		$query = "SELECT idPerso_carte FROM carte WHERE x_carte >= ? - 1 AND x_carte <= ? + 1 AND y_carte >= ? - 1 AND y_carte <= ? + 1 AND occupee_carte = '1' AND idPerso_carte != ?";
+		
+		$values = [$x_cible, $x_cible, $y_cible, $y_cible, $id_cible];
+		
+		$request = $this->request($query,$values);
 		return $request;
 	}
 }
